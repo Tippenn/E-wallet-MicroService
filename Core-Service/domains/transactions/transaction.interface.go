@@ -5,6 +5,7 @@ import (
 
 	"github.com/Tippenn/E-wallet-MicroService/domains/transactions/entities"
 	"github.com/Tippenn/E-wallet-MicroService/domains/transactions/models/response"
+	"github.com/Tippenn/E-wallet-MicroService/domains/wallets"
 )
 
 type TransactionUseCase interface {
@@ -20,4 +21,8 @@ type TransactionRepository interface {
 	FindAllTransactionbyUserId(ctx context.Context, userID string) ([]*entities.Transaction, error)
 	CreateTransaction(ctx context.Context, transactionID string, idemptKey *string, amount float64, from *string, to string, status entities.TransactionStatus, types entities.TransactionType) error
 	UpdateTransactionStatus(ctx context.Context, transactionID string, status entities.TransactionStatus) error
+}
+
+type Transactor interface {
+	WithTx(ctx context.Context, fn func(transactionRepo TransactionRepository, walletRepo wallets.WalletRepository) error) error
 }

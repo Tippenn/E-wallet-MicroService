@@ -26,7 +26,7 @@ func (u userRepository) CreateUser(ctx context.Context, userId string, email str
 		Enabled:  1,
 	}
 
-	result := u.db.GetInstance(ctx).Create(user)
+	result := u.db.GetInstance().Create(user)
 	if result.Error != nil {
 		return result.Error
 	}
@@ -35,9 +35,9 @@ func (u userRepository) CreateUser(ctx context.Context, userId string, email str
 }
 
 // FindUserbyID implements [users.UserRepository].
-func (u userRepository) FindUserbyID(ctx context.Context,Id string) (*entities.User, error) {
+func (u userRepository) FindUserbyID(Id string) (*entities.User, error) {
 	var user *entities.User
-	result := u.db.GetInstance(ctx).First(&user, "id=?", Id)
+	result := u.db.GetInstance().First(&user, "id=?", Id)
 
 	if result.Error != nil {
 		println("repo")
@@ -48,9 +48,9 @@ func (u userRepository) FindUserbyID(ctx context.Context,Id string) (*entities.U
 }
 
 // FindUserbyUsername implements [users.UserRepository].
-func (u userRepository) FindUserbyEmail(ctx context.Context,email string) (*entities.User, error) {
+func (u userRepository) FindUserbyEmail(email string) (*entities.User, error) {
 	var user *entities.User
-	result := u.db.GetInstance(ctx).First(&user, "email=?", email)
+	result := u.db.GetInstance().First(&user, "email=?", email)
 
 	if result.Error != nil {
 		return nil, result.Error

@@ -1,7 +1,6 @@
 package database
 
 import (
-	"context"
 	"fmt"
 	"sync"
 
@@ -44,17 +43,7 @@ func NewPostgresDatabase(conf *config.Config) Database {
 	return dbInstance
 }
 
-type txKey struct{}
-
-func (p *PostgresDatabase) GetInstance(ctx context.Context) *gorm.DB {
-	if tx, ok := ctx.Value(txKey{}).(*gorm.DB); ok {
-		return tx // inside a transaction
-	}
-	return p.db // normal pool
-}
-
-func (p *PostgresDatabase) Transaction(ctx context.Context, fn func(ctx context.Context) error) error {
-	return p.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
-		return fn(context.WithValue(ctx, txKey{}, tx))
-	})
+// GetInstance implements [Database].
+func (p *PostgresDatabase) GetInstance() *gorm.DB {
+	return dbInstance.db
 }

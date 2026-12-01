@@ -29,7 +29,7 @@ var (
 	RabbitMQBroker = messaging.NewRabbitMQBroker(Config)
 
 	//transactor
-	Transactor = database.NewTransactor(PostgresDatabase)
+	TransactionTransactor = transactionsRepository.NewTransactor(PostgresDatabase)
 
 	//repo
 	UserRepo        = userRepository.NewUserRepository(PostgresDatabase)
@@ -41,7 +41,7 @@ var (
 	ServerJWTUc   = serverJWTUsecase.NewServerJWTUseCase(ServerJWTRepo)
 	WalletUc      = walletsUsecase.NewWalletUseCase(WalletRepo)
 	UserUc        = userUsecase.NewUserUseCase(UserRepo, ServerJWTUc, WalletUc)
-	TransactionUc = transactionsUsecase.NewTransactionUseCase(TransactionRepo, Transactor, WalletUc, WalletRepo, UserUc, RabbitMQBroker, Config.RabbitMQ.PaymentRoutingKey)
+	TransactionUc = transactionsUsecase.NewTransactionUseCase(TransactionRepo, TransactionTransactor, WalletUc, UserUc, RabbitMQBroker, Config.RabbitMQ.PaymentRoutingKey)
 
 	//http
 	UserHttp        = userhttp.NewUserHttp(UserUc)
