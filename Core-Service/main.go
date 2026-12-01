@@ -21,7 +21,7 @@ func main() {
 	defer wizards.RabbitMQBroker.Close()
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	err := wizards.PostgresDatabase.GetInstance(ctx).AutoMigrate(
+	err := wizards.PostgresDatabase.GetInstance().AutoMigrate(
 		&users.User{},
 		&JWTVerification.ServerJWT{},
 		&wallets.Wallet{},

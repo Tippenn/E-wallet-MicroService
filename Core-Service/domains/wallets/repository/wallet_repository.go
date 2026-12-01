@@ -27,7 +27,7 @@ func (w walletRepository) CreateWallet(ctx context.Context, Id string, userId st
 		Balance: balance,
 	}
 
-	result := w.db.GetInstance().Create(wallet)
+	result := w.db.GetInstance(ctx).Create(wallet)
 	if result.Error != nil {
 		return nil, result.Error
 	}
@@ -43,7 +43,7 @@ func (w walletRepository) DeleteWallet(ctx context.Context, userId string) error
 // FindWalletbyUserID implements [wallets.WalletRepository].
 func (w walletRepository) FindWalletbyUserID(ctx context.Context, UserId string) (*entities.Wallet, error) {
 	var wallet *entities.Wallet
-	result := w.db.GetInstance().First(&wallet, "user_id=?", UserId)
+	result := w.db.GetInstance(ctx).First(&wallet, "user_id=?", UserId)
 
 	if result.Error != nil {
 		return nil, result.Error
@@ -54,7 +54,7 @@ func (w walletRepository) FindWalletbyUserID(ctx context.Context, UserId string)
 
 // UpdateWallet implements [wallets.WalletRepository].
 func (w walletRepository) UpdateWallet(ctx context.Context, userId string, amount float64) error {
-	result := w.db.GetInstance().Model(&entities.Wallet{}).
+	result := w.db.GetInstance(ctx).Model(&entities.Wallet{}).
 		Where("user_id = ?", userId).
 		UpdateColumn("balance", gorm.Expr("balance + ?", amount))
 
