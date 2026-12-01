@@ -29,7 +29,7 @@ func NewUserUseCase(repo users.UserRepository, jwtUC serverJWT.ServerJWTUseCase,
 
 // Login implements [users.UserUseCase].
 func (u userUseCase) Login(ctx context.Context, requests *request.LoginRequest) (*response.LoginResponse, error) {
-	user, err := u.repo.FindUserbyEmail(requests.Email)
+	user, err := u.repo.FindUserbyEmail(ctx, requests.Email)
 
 	if err != nil {
 		return nil, err
@@ -91,8 +91,8 @@ func (u userUseCase) SignUp(ctx context.Context, requests *request.SignUpRequest
 }
 
 // FindUserbyUsername implements [users.UserUseCase].
-func (u userUseCase) FindUserbyEmail(email string) (*entities.User, error) {
-	user, err := u.repo.FindUserbyEmail(email)
+func (u userUseCase) FindUserbyEmail(ctx context.Context, email string) (*entities.User, error) {
+	user, err := u.repo.FindUserbyEmail(ctx, email)
 	if err != nil {
 		return nil, err
 	}

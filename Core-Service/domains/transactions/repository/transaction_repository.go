@@ -31,7 +31,7 @@ func (t transactionRepository) CreateTransaction(ctx context.Context, transactio
 		Type:           types,
 	}
 
-	result := t.db.GetInstance().Create(transaction)
+	result := t.db.GetInstance(ctx).Create(transaction)
 	if result.Error != nil {
 		return result.Error
 	}
@@ -42,7 +42,7 @@ func (t transactionRepository) CreateTransaction(ctx context.Context, transactio
 // FindTransactionbyId implements [transactions.TransactionRepository].
 func (t transactionRepository) FindTransactionbyId(ctx context.Context, transactionId string) (*entities.Transaction, error) {
 	var transaction *entities.Transaction
-	result := t.db.GetInstance().First(&transaction, "id=?", transactionId)
+	result := t.db.GetInstance(ctx).First(&transaction, "id=?", transactionId)
 
 	if result.Error != nil {
 
@@ -55,7 +55,7 @@ func (t transactionRepository) FindTransactionbyId(ctx context.Context, transact
 // FindAllTransactionbyUserId implements [transactions.TransactionRepository].
 func (t transactionRepository) FindAllTransactionbyUserId(ctx context.Context, userId string) ([]*entities.Transaction, error) {
 	var transactions []*entities.Transaction
-	err := t.db.GetInstance().
+	err := t.db.GetInstance(ctx).
 		Where(`"from" = ? OR "to" = ?`, userId, userId).
 		Order("timestamp DESC").
 		Find(&transactions).Error
@@ -68,7 +68,7 @@ func (t transactionRepository) FindAllTransactionbyUserId(ctx context.Context, u
 
 // UpdateTransactionStatus implements [transactions.TransactionRepository].
 func (t transactionRepository) UpdateTransactionStatus(ctx context.Context, transactionId string, status entities.TransactionStatus) error {
-	result := t.db.GetInstance().Model(&entities.Transaction{}).
+	result := t.db.GetInstance(ctx).Model(&entities.Transaction{}).
 		Where("id = ?", transactionId).
 		Updates(map[string]interface{}{
 			"status": entities.Completed,

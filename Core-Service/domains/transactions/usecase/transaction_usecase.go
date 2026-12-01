@@ -12,7 +12,6 @@ import (
 	"github.com/Tippenn/E-wallet-MicroService/domains/transactions/models/response"
 	"github.com/Tippenn/E-wallet-MicroService/domains/users"
 	"github.com/Tippenn/E-wallet-MicroService/domains/wallets"
-	"github.com/Tippenn/E-wallet-MicroService/infrastructure/messaging"
 	"github.com/Tippenn/E-wallet-MicroService/shared/dto/message"
 
 	"github.com/google/uuid"
@@ -20,15 +19,16 @@ import (
 
 type transactionUseCase struct {
 	repo              transactions.TransactionRepository
-	transactor        transactions.Transactor
-	messageBroker     messaging.MessageBroker
+	transactor        Transactor
+	messageBroker     MessagePublisher
 	walletUc          wallets.WalletUseCase
+	walletRepo        wallets.WalletRepository
 	userUc            users.UserUseCase
 	paymentRoutingKey string
 }
 
-func NewTransactionUseCase(repo transactions.TransactionRepository, transactor transactions.Transactor, walletUc wallets.WalletUseCase, userUc users.UserUseCase, messageBroker messaging.MessageBroker, paymentRoutingKey string) transactions.TransactionUseCase {
-	return transactionUseCase{repo: repo, transactor: transactor, walletUc: walletUc, userUc: userUc, messageBroker: messageBroker, paymentRoutingKey: paymentRoutingKey}
+func NewTransactionUseCase(repo transactions.TransactionRepository, transactor Transactor, walletUc wallets.WalletUseCase, walletRepo wallets.WalletRepository, userUc users.UserUseCase, messageBroker MessagePublisher, paymentRoutingKey string) transactions.TransactionUseCase {
+	return transactionUseCase{repo: repo, transactor: transactor, walletUc: walletUc, walletRepo: walletRepo, userUc: userUc, messageBroker: messageBroker, paymentRoutingKey: paymentRoutingKey}
 }
 
 // CompletePaymentSession implements [transactions.TransactionUseCase].
@@ -36,9 +36,9 @@ func (t transactionUseCase) CompletePaymentSession(ctx context.Context, userId s
 
 	transactionID := uuid.New().String()
 	//create payment out and deduct
-	t.transactor.WithTx(ctx, func(transactionRepo transactions.TransactionRepository, walletRepo wallets.WalletRepository) error {
+	t.transactor.WithTx(ctx, func(ctx context.Context) error {
 		//payment out created
-		err := transactionRepo.CreateTransaction(ctx,
+		err := t.repo.CreateTransaction(ctx,
 			transactionID,
 			&idemptKey,
 			amount,
@@ -51,7 +51,7 @@ func (t transactionUseCase) CompletePaymentSession(ctx context.Context, userId s
 			return err
 		}
 		//wallet deducted
-		err = walletRepo.UpdateWallet(ctx, userId, -amount)
+		err = t.walletRepo.UpdateWallet(ctx, userId, -amount)
 		if err != nil {
 			return err
 		}
